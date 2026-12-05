@@ -71,6 +71,44 @@ npm run dev
 | 成本核算 | `cost_calc` | 成本科目 | 科目名称、费用类型、金额 |
 | 合规检查 | `audit_check` | 检查记录 | 检查日期、检查部门、检查内容 |
 
+### 巡塘异常集中派修
+
+巡塘记录里的「异常现象」按 `；` 拆成独立的异常项（`patrol_anomaly`）。
+同一设备可以有多个异常来源（例如 E8 跳闸与 E8 接线盒进水各自成项），派修以异常项为单位，
+维修工单（`work_order`）以设备办理，绝不因为两笔来源都指向 E8 就合并或抹掉原巡塘记录。
+
+| 模块 | 目录 | 业务对象 | 说明 |
+| --- | --- | --- | --- |
+| 巡塘异常项 | `patrol_anomaly` | 可派修单元 | 每项记录派修单、工单、复核状态 |
+| 维修工单 | `work_order` | 维修工单 | 按设备办理，关联唯一异常来源 |
+| 领工许可 | `work_permit` | 领工许可 | 同一工单同一时刻只有一张有效许可 |
+| 安全隔离 | `equipment_isolation` | 隔离签认 | 设备 + 隔离部位唯一，同一接线盒只签一次 |
+| 完工回执 | `completion_receipt` | 完工回执 | 每项维修单独回执，不能跨异常复用 |
+| 维修待办 | `maint_todo` | 维修待办 | 派修结果同步到此，按设备跟踪到完成 |
+| 施工班组 | `crew` | 施工班组 | 到场状态、负责设备与隔离资格 |
+| 派修批次 | `dispatch_batch` | 幂等批次 | 同一 `dispatch_key` 重试返回原结果 |
+
+界面：`/patrol_dispatch`（巡塘集中派修）与 `/equip_maint/brief`（设备维修处置）。
+关键接口：
+
+```text
+GET  /api/patrol/dispatchable?date=YYYY-MM-DD     可派修异常项与在途标记
+POST /api/patrol/dispatch                         { patrol_id, anomaly_ids[], dispatch_key }
+POST /api/work_order/{id}/permit                  领工许可（同工单只发一份）
+POST /api/work_order/{id}/isolation               安全隔离（设备唯一签认）
+POST /api/work_order/{id}/complete                完工回执（按工单独立）
+POST /api/patrol/anomalies/{id}/recheck           巡塘逐项复核（须独立核实记录）
+GET  /api/equip_maint/{设备}/brief                维修页面处置说明与上报路径
+```
+
+业务规则：
+
+- 同一原异常已有在途工单时拒绝重复派单，其余异常项照常派修（部分成功会明确返回）。
+- 派修用 `dispatch_key` 幂等，断线重试保留第一次结果。
+- 接线盒进水须先完成安全隔离才能领工；跳闸维修人已到场且具备隔离资格时可签领，也可由另一支具备资格的维修队领取。
+- 同一设备接线盒隔离只能签认一次；跳闸与进水须分别取得完工回执。
+- 巡塘复核必须凭本项自身回执并填写独立核实记录，跳闸回执不能结掉进水。
+
 ## 约定
 
 - 全部模块共享`frontend/src/views/WorkbenchView.vue|tsx`和一套资源路由。

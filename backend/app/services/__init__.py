@@ -16,6 +16,16 @@ from app.services.ship_schedule import ShipScheduleService
 from app.services.env_assess import EnvAssessService
 from app.services.trace_link import TraceLinkService
 from app.services.patrol import PatrolService
+from app.services.patrol_dispatch_modules import (
+    CompletionReceiptService,
+    CrewService,
+    DispatchBatchService,
+    EquipmentIsolationService,
+    MaintTodoService,
+    PatrolAnomalyService,
+    WorkOrderService,
+    WorkPermitService,
+)
 from app.services.feed_purchase import FeedPurchaseService
 from app.services.quality import QualityService
 from app.services.certificate import CertificateService
@@ -38,6 +48,14 @@ SERVICES: dict[str, BaseModuleService] = {
     "env_assess": EnvAssessService(),
     "trace_link": TraceLinkService(),
     "patrol": PatrolService(),
+    "patrol_anomaly": PatrolAnomalyService(),
+    "work_order": WorkOrderService(),
+    "work_permit": WorkPermitService(),
+    "maint_todo": MaintTodoService(),
+    "crew": CrewService(),
+    "equipment_isolation": EquipmentIsolationService(),
+    "completion_receipt": CompletionReceiptService(),
+    "dispatch_batch": DispatchBatchService(),
     "feed_purchase": FeedPurchaseService(),
     "quality": QualityService(),
     "certificate": CertificateService(),

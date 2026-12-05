@@ -60,6 +60,22 @@
             >
               {{ action }}
             </button>
+            <RouterLink
+              v-if="meta.key === 'equip_maint'"
+              class="link"
+              :data-testid="`brief-${row.id}`"
+              :to="`/equip_maint/brief?device=${encodeURIComponent(row['设备名称'] || '')}`"
+            >
+              维修处置
+            </RouterLink>
+            <RouterLink
+              v-if="meta.key === 'patrol'"
+              class="link"
+              :data-testid="`dispatch-${row.id}`"
+              :to="`/patrol_dispatch?patrol=${row.id}`"
+            >
+              集中派修
+            </RouterLink>
           </td>
         </tr>
         <tr v-if="!rows.length">
